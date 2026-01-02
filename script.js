@@ -15,8 +15,6 @@ const windValueTxt = document.querySelector(".wind-value-txt");
 
 const forecastItemsContainer = document.querySelector(".forecast-items-container");
 
-const apiKey = "ef58b432964984b8b3ad5b9c1d0115b4";
-
 searchBtn.addEventListener("click", () => {
   if (cityInput.value.trim() !== "") {
     updateWeatherInfo(cityInput.value);
@@ -33,8 +31,7 @@ cityInput.addEventListener("keydown", (e) => {
 });
 
 async function getFetchData(endPoint, city) {
-    const apiUrl = `https://api.openweathermap.org/data/2.5/${endPoint}?q=${city}&appid=${apiKey}&units=metric`;
-    const response = await fetch(apiUrl);
+    const response = await fetch(`http://localhost:3000/api/${endPoint}?city=${encodeURIComponent(city)}`);
     return response.json();
 }
 
@@ -68,13 +65,14 @@ async function updateWeatherInfo(city) {
     const {
         name: country,
         main: { temp, humidity },
-        weather: [{ id, main }],
+        weather: [{ id, main, description }],
         wind: { speed }
     } = weatherData;
 
     countryTxt.textContent = country;
     currentDateTxt.textContent = getCurrentDate();
     weatherSummaryImg.src = `./images/${getWeatherIcon(id)}`;
+    weatherSummaryImg.alt = description;
     tempTxt.textContent = `${Math.round(temp)} °C`;
     conditionTxt.textContent = main;
     humidityValueTxt.textContent = `${humidity}%`;
@@ -101,7 +99,7 @@ function updateForecastItems(weatherData) {
     const {
         dt_txt: date,
         main: { temp },
-        weather: [{ id }]
+        weather: [{ id, description }]
     } = weatherData;
 
     const options = {
@@ -114,7 +112,7 @@ function updateForecastItems(weatherData) {
     const forecastItem = `
         <div class="forecast-item">
             <h5 class="forecast-date regular-txt">${formattedDate}</h5>
-            <img src="./images/${getWeatherIcon(id)}" alt="" class="forecast-item-img" />
+            <img src="./images/${getWeatherIcon(id)}" alt="${description}" class="forecast-item-img" />
             <h4 class="forecast-item-temp">${Math.round(temp)} °C</h4>
         </div>
     `;
